@@ -30,7 +30,7 @@ SOCIAL_AUTH_GLOBUS_SECRET = ''
 
 # This is a general Django setting if views need to redirect to login
 # https://docs.djangoproject.com/en/3.2/ref/settings/#login-url
-LOGIN_URL = '/login/globus'
+LOGIN_URL = 'login'
 
 # This dictates which scopes will be requested on each user login
 SOCIAL_AUTH_GLOBUS_SCOPE = [

@@ -166,3 +166,25 @@ def test_allowed_groups_with_user(groups_client, user, client, mock_data, globus
     client.force_login(user)
     r = client.get(reverse('allowed-groups'))
     assert r.status_code == 200
+
+
+def test_login_page_posts_to_social_begin(client):
+    r = client.get(reverse('login'), {'next': '/search/'})
+    assert r.status_code == 200
+    content = r.content.decode()
+    assert 'method="post"' in content
+    assert reverse('social:begin', kwargs={'backend': 'globus'}) in content
+    assert 'name="next" value="/search/"' in content
+
+
+def test_login_page_rejects_external_next(client):
+    r = client.get(reverse('login'), {'next': 'https://evil.example.com/'})
+    assert r.status_code == 200
+    assert 'value="https://evil.example.com' not in r.content.decode()
+    assert 'name="next" value="/"' in r.content.decode()
+
+
+def test_social_begin_requires_post(client):
+    # Guards the reason the login page exists: GET to social:begin is a 405.
+    r = client.get(reverse('social:begin', kwargs={'backend': 'globus'}))
+    assert r.status_code == 405

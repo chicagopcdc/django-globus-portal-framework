@@ -28,7 +28,7 @@ Auth Settings
 
   # Tells Django where your projects login url is
   # Useful for using the ``@login_required`` decorator on custom views
-  LOGIN_URL = '/login/globus'
+  LOGIN_URL = 'login'
 
   # Get your keys at 'developers.globus.org'
   # Login is managed primarily by python-social-auth

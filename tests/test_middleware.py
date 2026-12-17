@@ -7,6 +7,7 @@ from django.urls import path, reverse, include
 from django.utils import timezone
 
 from globus_portal_framework import load_transfer_client, ExpiredGlobusToken
+from globus_portal_framework.views import login
 
 
 def my_transfer_view(request):
@@ -19,6 +20,7 @@ def my_transfer_view(request):
 
 urlpatterns = [
     path('my-transfer-view/', my_transfer_view, name='my_transfer_view'),
+    path('login/', login, name='login'),
     path('', include('social_django.urls', namespace='social')),
 ]
 

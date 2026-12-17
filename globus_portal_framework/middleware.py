@@ -26,7 +26,7 @@ class ExpiredTokenMiddleware(MiddlewareMixin):
             log.info('Tokens expired for user {}, redirecting to login.'
                      ''.format(request.user))
             auth.logout(request)
-            base_url = reverse('social:begin', kwargs={'backend': 'globus'})
+            base_url = reverse('login')
             params = urlencode({'next': request.get_full_path()})
             url = '{}?{}'.format(base_url, params)
             return HttpResponseRedirect(url)
@@ -68,5 +68,4 @@ class GlobusAuthExceptionMiddleware(MiddlewareMixin):
         # list in a string before setting the variable.
         req_ids_string = ','.join(req_ids)
         strategy.session_set('session_required_identities', req_ids_string)
-        return HttpResponseRedirect(reverse('social:begin',
-                                            kwargs={'backend': 'globus'}))
+        return HttpResponseRedirect(reverse('login'))

@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include, register_converter
 from django.conf import settings
 from globus_portal_framework.views import (
-    search, index_selection, detail, detail_transfer, detail_preview, logout,
+    search, index_selection, detail, detail_transfer, detail_preview, login, logout,
     allowed_groups, search_about,
 )
 from globus_portal_framework.apps import get_setting
@@ -110,6 +110,7 @@ urlpatterns = [
     # Proxy remote file requests
     path('api/proxy/', restricted_endpoint_proxy_stream,
          name='restricted_endpoint_proxy_stream'),
+    path('login/', login, name='login'),
     path('logout/', logout, name='logout'),
     path('', include(search_urlpatterns)),
 ]
