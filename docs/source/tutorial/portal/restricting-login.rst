@@ -68,7 +68,7 @@ For example:
     SOCIAL_AUTH_GLOBUS_WHITELISTED_EMAILS = ['rick@globus.org']
 
 Note, that this does not include any way for users to 'recover' or request access if they are not part of the whitelist.
-Users will be rejected with a ``social_core.exceptions.AuthForbidden`` exception, a 500 by default.
+Users will be rejected with a ``globus_portal_framework.auth.GlobusGroupForbidden`` exception, a 500 by default.
 
 
 Precedence of Evaluation
