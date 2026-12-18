@@ -7,12 +7,28 @@ import typing as t
 from social_core.backends.globus import (
     GlobusOpenIdConnect as GlobusOpenIdConnectBase
 )
-from social_core.exceptions import AuthForbidden
+from social_core.exceptions import AuthPolicyError
 import globus_sdk
 from globus_sdk.scopes import GroupsScopes
 from globus_sdk import config as globus_sdk_config
 
 log = logging.getLogger(__name__)
+
+
+class GlobusGroupForbidden(AuthPolicyError):
+    """
+    Raised when a user is not a member of any group in
+    SOCIAL_AUTH_GLOBUS_ALLOWED_GROUPS. social-auth-core removed AuthForbidden
+    in 6.2, so this portal-owned exception is used instead.
+
+    :param allowed_user_member_groups: Allowed groups that one of the user's
+        linked identities is a member of (may be empty).
+    """
+
+    def __init__(self, backend=None, allowed_user_member_groups=None):
+        self.allowed_user_member_groups = allowed_user_member_groups or []
+        super().__init__(backend, code='authentication_disallowed',
+                         stage='pipeline')
 
 
 class GlobusOpenIdConnect(GlobusOpenIdConnectBase):
@@ -52,12 +68,10 @@ class GlobusOpenIdConnect(GlobusOpenIdConnectBase):
             log.info(f"User {username} ({identity_id}) granted access via groups: {groups_fmt}")
             return True
         log.debug(f"User {username} ({identity_id}) denied access (not member of any configured group)")
-        # Note: Typically this should return False, but instead it throws it's own AuthForbidden
+        # Note: Typically this should return False, but instead it throws it's own exception
         # exception, which can be handled elsewhere in middlewhere to redict to the groups page
         # where a user can login.
-        raise AuthForbidden(
-            self, {'allowed_user_member_groups': allowed_user_member_groups}
-        )
+        raise GlobusGroupForbidden(self, allowed_user_member_groups)
 
     def match_identity_to_groups(self, identity_id: str, user_groups: t.List[t.Mapping[str, dict]], allowed_groups: t.List[t.Mapping[str, dict]]) -> t.List[t.Mapping[str, dict]]:
         """

@@ -16,7 +16,7 @@ below will work fine.
 
 .. code-block:: 
 
-    LOGIN_URL = '/login/globus'
+    LOGIN_URL = 'login'
 
 Views
 ^^^^^

@@ -13,6 +13,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.views.decorators.csrf import csrf_exempt
 from django.views.defaults import server_error, page_not_found
 from django.contrib.auth import logout as django_logout
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from globus_portal_framework.apps import get_setting
 from globus_portal_framework import (
@@ -372,6 +373,36 @@ def detail_preview(request, index, subject, endpoint=None, url_path=None):
         log.debug('User error: {}'.format(pe))
     tvers = gsearch.get_template_path('detail-preview.html', index=index)
     return render(request, gsearch.get_template(index, tvers), context)
+
+
+def login(request: HttpRequest) -> HttpResponse:
+    """
+    Show a "Log in with Globus" page. social-auth-app-django 6+ only starts a
+    login flow with a CSRF-protected POST, so plain links (or ``@login_required``
+    redirects) to ``social:begin`` return HTTP 405. This view accepts a GET and
+    renders a form that POSTs to ``social:begin``. Set ``settings.LOGIN_URL = 'login'``
+    to use it with ``@login_required``.
+
+    :param request: The Django Request object. Query parameter ``next`` is
+        where the user is sent after login. Defaults to ``/``.
+    :returns: A rendered Django Template View
+
+    **Templates**:
+
+    * ``templates/globus-portal-framework/v2/login.html``
+    * *Default DGPF Template*
+
+    **Context**
+
+    * ``next`` -- Validated URL the user will be redirected to after login.
+    """
+    next_url = request.GET.get('next', '/')
+    if not url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()},
+            require_https=request.is_secure()):
+        next_url = '/'
+    tvers = gsearch.get_template_path('login.html')
+    return render(request, tvers, {'next': next_url})
 
 
 def logout(request: HttpRequest, next: str = '/') -> HttpResponseRedirect:

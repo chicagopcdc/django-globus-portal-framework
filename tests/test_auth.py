@@ -1,9 +1,10 @@
 import pytest
-import social_core
 from unittest.mock import Mock
 
 from tests.mocks import mock_tokens
-from globus_portal_framework.auth import GlobusOpenIdConnect
+from globus_portal_framework.auth import (
+    GlobusGroupForbidden, GlobusOpenIdConnect
+)
 
 
 class MockResponseEnvelope:
@@ -128,7 +129,7 @@ def test_with_no_groups(settings, mock_group_tokens, user_details, groups_client
     groups_client.return_value.get_my_groups.return_value = MockResponseEnvelope()
     goidc = GlobusOpenIdConnect()
     response = {'other_tokens': mock_group_tokens}
-    with pytest.raises(social_core.exceptions.AuthForbidden):
+    with pytest.raises(GlobusGroupForbidden):
         goidc.auth_allowed(response, user_details)
 
 
@@ -144,8 +145,8 @@ def test_with_wrong_identity(settings, mock_group_tokens, user_details, groups,
     goidc = GlobusOpenIdConnect()
     try:
         goidc.auth_allowed(response, user_details)
-    except social_core.exceptions.AuthForbidden as af:
-        username = af.args[0]['allowed_user_member_groups'][0]['username']
+    except GlobusGroupForbidden as af:
+        username = af.allowed_user_member_groups[0]['username']
         assert username == 'mal@anl.gov'
 
 

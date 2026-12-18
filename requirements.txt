@@ -1,5 +1,8 @@
-django<6
+django>=5.2.20,<7
 globus_sdk>=3,<5
-social-auth-app-django>=3.0.0,<6.0.0
-python-jose[cryptography]>=3.0.1
+social-auth-app-django>=7.2.0,<8
+social-auth-core>=6.2.0,<7
+PyJWT>=2.15.0
+oauthlib>=4.0.1
+urllib3>=2.8.0
 packaging>=21.0

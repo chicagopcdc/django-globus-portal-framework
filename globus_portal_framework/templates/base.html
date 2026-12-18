@@ -44,7 +44,7 @@
             </li>
             {% elif 'globus' in backends.backends and not request.user.is_authenticated %}
             <li>
-              <a class="nav-link" href="{% url 'social:begin' 'globus' %}?next={{ request.get_full_path|urlencode }}">Login</a>
+              <a class="nav-link" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Login</a>
             </li>
             {% endif %}
           </ul>

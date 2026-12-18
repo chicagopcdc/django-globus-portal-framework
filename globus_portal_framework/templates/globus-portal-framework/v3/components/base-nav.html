@@ -26,7 +26,7 @@
       {% elif globus_portal_framework.auth_enabled %}
       <li>
         <a class="nav-link nav-link-search nav-link-base-nav btn login nav-link-search"
-          href="{% url 'social:begin' 'globus' %}?next={{ request.get_full_path|urlencode }}">
+          href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
           <img class="inverse" src="{% static 'globus-portal-framework/images/login.svg'%}">
           <div>LOG IN</div>
         </a>

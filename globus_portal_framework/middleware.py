@@ -4,7 +4,7 @@ from django.http.response import HttpResponseRedirect
 from django.utils.deprecation import MiddlewareMixin
 from django.urls import reverse
 from django.contrib import auth
-from social_core.exceptions import AuthForbidden
+from globus_portal_framework.auth import GlobusGroupForbidden
 
 from globus_portal_framework.exc import ExpiredGlobusToken
 
@@ -26,7 +26,7 @@ class ExpiredTokenMiddleware(MiddlewareMixin):
             log.info('Tokens expired for user {}, redirecting to login.'
                      ''.format(request.user))
             auth.logout(request)
-            base_url = reverse('social:begin', kwargs={'backend': 'globus'})
+            base_url = reverse('login')
             params = urlencode({'next': request.get_full_path()})
             url = '{}?{}'.format(base_url, params)
             return HttpResponseRedirect(url)
@@ -34,7 +34,7 @@ class ExpiredTokenMiddleware(MiddlewareMixin):
 
 class GlobusAuthExceptionMiddleware(MiddlewareMixin):
     """
-    Catch the social_core.exception.AuthForbidden exception raised in
+    Catch the GlobusGroupForbidden exception raised in
     the globus backend. The exception is raised in two cases:
      - a user tried to log in using an identity that is not a member of an
        allowed group (SOCIAL_AUTH_GLOBUS_ALLOWED_GROUPS) specified in
@@ -47,14 +47,10 @@ class GlobusAuthExceptionMiddleware(MiddlewareMixin):
     """
 
     def process_exception(self, request, exception):
-        if not isinstance(exception, AuthForbidden):
-            return
-        # ensure the exception arg is a dict.
-        if not exception.args or not isinstance(exception.args[0], dict):
+        if not isinstance(exception, GlobusGroupForbidden):
             return
 
-        kwargs = exception.args[0]
-        allowed_user_member_groups = kwargs.get('allowed_user_member_groups')
+        allowed_user_member_groups = exception.allowed_user_member_groups
         if not allowed_user_member_groups:
             # Ideally, this would be configurable
             return HttpResponseRedirect(reverse('allowed-groups'))
@@ -72,5 +68,4 @@ class GlobusAuthExceptionMiddleware(MiddlewareMixin):
         # list in a string before setting the variable.
         req_ids_string = ','.join(req_ids)
         strategy.session_set('session_required_identities', req_ids_string)
-        return HttpResponseRedirect(reverse('social:begin',
-                                            kwargs={'backend': 'globus'}))
+        return HttpResponseRedirect(reverse('login'))
